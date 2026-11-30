@@ -6,6 +6,8 @@ import os
 
 # store: Store = Store()
 
+QUER_DIR = Path(__file__).parent / "queries"
+
 
 class FileArguments(TypedDict):
     ark_id: str
@@ -42,15 +44,19 @@ class NS:
 
 PREFIXES = {
     "ark": "http://ark.lib.uchicago.edu/",
+    "bf": "http://id.loc.gov/ontologies/bibframe/",
     "continuum": "https://continuum.lib.uchicago.edu/ontology/",
     "cont": "http://continuum.lib.uchicago.edu/",
-    "premis": "http://www.loc.gov/premis/rdf/v3/",
-    "ebucore": "http://www.ebu.ch/metadata/ontologies/ebucore/ebucore#",
     "dc": "http://purl.org/dc/elements/1.1/",
     "dcterms": "http://purl.org/dc/terms/",
-    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "ebucore": "http://www.ebu.ch/metadata/ontologies/ebucore/ebucore#",
+    "edm": "http://www.europeana.eu/schemas/edm/",
+    "ore": "http://www.openarchives.org/ore/terms/",
+    "premis": "http://www.loc.gov/premis/rdf/v3/",
     "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
     "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "uchicago": "https://lib.uchicago.edu/",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
 }
 
 
@@ -509,6 +515,22 @@ class TripleStore:
             }
             for r in results
         ]
+
+    def retrieve_edm_data(self, ark_id):
+        with open(QUER_DIR / "retrieve_data.rq", "r") as qp:
+            query = qp.read() % (Literal(ark_id), Literal(ark_id))
+
+        self.logger.debug(f"edm qeury: {query}")
+        quads = []
+        for subject, pred, obj in self.store.query(query):
+            if pred == ns.ebucore.hasMimeType:
+                format_node = NamedNode(
+                    f"https://www.iana.org/assignments/media-types/{obj.value}"
+                )
+                quads.append(Quad(subject, ns.dcterms.term("format"), format_node))
+            quads.append(Quad(subject, pred, obj))
+        # return query
+        return quads
 
     def retrieve_object_data(
         self,

@@ -1,0 +1,84 @@
+    prefix bf: <http://id.loc.gov/ontologies/bibframe/>
+    prefix continuum: <https://continuum.lib.uchicago.edu/ontology/>
+    prefix uchicago: <https://lib.uchicago.edu/>
+    prefix dcterms: <http://purl.org/dc/terms/>
+    prefix dc: <http://purl.org/dc/elements/1.1/>
+    prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    prefix ark: <http://ark.lib.uchicago.edu/>
+    prefix edm: <http://www.europeana.eu/schemas/edm/>
+    prefix ore: <http://www.openarchives.org/ore/terms/>
+    prefix premis: <http://www.loc.gov/premis/rdf/v3/>
+    prefix ebucore: <http://www.ebu.ch/metadata/ontologies/ebucore/ebucore#>
+
+    CONSTRUCT {
+        ?webResource
+          dcterms:identifier ?webId ;
+          bf:electronicLocator ?webResource ;
+          ebucore:hasMimeType ?mimeType ;
+          # format node?
+          premis:fixity ?bnode ;
+          premis:originalName ?ogn ;
+          premis:size ?size ;
+          a edm:WebResource ;
+        .
+        ?bnode
+            a <https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512> ;
+            rdf:value ?fixity ;
+        .
+        ?aggregation
+          uchicago:inCollection uchicago:uchicagonode , ?collection ;
+          edm:aggregatedCHO ?arkNode ;
+          edm:dataProvidor <https://lib.uchicago.edu/> ;
+          edm:isShownAt ?arkNode ;
+          edm:isShownBy ?webResource ;
+          edm:providor <https://lib.uchicago.edu/> ;
+          edm:rights ?rightsNode ;
+          ore:isDescribedBy ?resourceMap ;
+          a ore:Aggregation ;
+        .
+        ?resourceMap
+          dcterms:created ?created ;
+          dcterms:creator <https://lib.uchicago.edu/> ;
+          dcterms:modified ?modified ;
+          ore:describes ?aggregation ;
+          a ore:ResourceMap ;
+        .
+    }
+    WHERE {
+      {
+        VALUES ?ark { %s }
+        ?arkNode continuum:hasArkID ?ark .
+        ?arkNode dcterms:rights ?rights .
+        ?arkNode continuum:hasHeadObject ?file .
+        ?file dcterms:isPartOf ?arkNode .
+        ?file dcterms:created ?created .
+        ?file continuum:fileType <https://continuum.lib.uchicago.edu/ontology/Preservation> .
+        ?file premis:fixity/rdf:value ?fixity .
+
+        ?file ebucore:hasMimeType ?mimeType .
+        #?file premis:size ?size ;
+        FILTER NOT EXISTS { ?file continuum:partNumber ?part . }
+        OPTIONAL {
+          ?file premis:originalName ?ogn .
+        }
+
+        BIND(IRI(CONCAT(STR(?arkNode), "/pres")) AS ?webResource)
+        BIND(STR(?webResource) AS ?webId)
+        BIND(IRI(CONCAT(STR(?arkNode), "/aggregation")) AS ?aggregation)
+        BIND(IRI(CONCAT(STR(?arkNode), "/rem")) AS ?resourceMap)
+        BIND(IRI(?rights) AS ?rightsNode)
+        BIND(BNODE() AS ?bnode)
+      } UNION
+      {
+        VALUES ?ark { %s }
+        ?arkNode continuum:hasArkID ?ark .
+        ?arkNode dcterms:modified ?modified .
+        OPTIONAL {
+          ?arkNode dcterms:isPartOf ?collection .
+          ?collection a continuum:Collection .
+        }
+        BIND(IRI(CONCAT(STR(?arkNode), "/rem")) AS ?resourceMap)
+        BIND(IRI(CONCAT(STR(?arkNode), "/aggregation")) AS ?aggregation)
+      }
+    }
