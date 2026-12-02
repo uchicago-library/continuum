@@ -1,4 +1,12 @@
-from pyoxigraph import NamedNode, Literal, Store, QuerySolutions, RdfFormat, Quad
+from pyoxigraph import (
+    NamedNode,
+    Literal,
+    Store,
+    QuerySolutions,
+    RdfFormat,
+    Quad,
+    serialize,
+)
 from pathlib import Path
 from typing import Dict, Optional, TypedDict, List, Callable, Tuple
 import shutil
@@ -519,18 +527,10 @@ class TripleStore:
     def retrieve_edm_data(self, ark_id):
         with open(QUER_DIR / "retrieve_data.rq", "r") as qp:
             query = qp.read() % (Literal(ark_id), Literal(ark_id))
-
         self.logger.debug(f"edm qeury: {query}")
-        quads = []
-        for subject, pred, obj in self.store.query(query):
-            if pred == ns.ebucore.hasMimeType:
-                format_node = NamedNode(
-                    f"https://www.iana.org/assignments/media-types/{obj.value}"
-                )
-                quads.append(Quad(subject, ns.dcterms.term("format"), format_node))
-            quads.append(Quad(subject, pred, obj))
-        # return query
-        return quads
+        return serialize(
+            self.store.query(query), format=RdfFormat.TURTLE, prefixes=PREFIXES
+        ).decode()
 
     def retrieve_object_data(
         self,
