@@ -211,6 +211,11 @@ def create_app(
         #    "The requested resource is currently restricted. Please consult node@lib.uchicago.edu for further information",
         #    403,
         # )
+        #
+
+    @app.route("/edm/<ark_id>")
+    def edm_route(ark_id: str):
+        return store.retrieve_edm_data(ark_id)
 
     @app.route("/")
     def read_route(
