@@ -255,6 +255,7 @@ class TripleStore:
             rdfs:label ?collection ;
             .
         }
+        ORDER BY ?collection
         """
         results = self.store.query(query)
         return [{"Collection": res["collection"].value} for res in results]
@@ -272,6 +273,7 @@ class TripleStore:
                 continuum:hasArkID ?ark ;
             .
         }
+        ORDER BY ?ark
         """
         results = self.store.query(query)
         return [
@@ -291,6 +293,7 @@ class TripleStore:
                 continuum:originalIdentifier ?localId ;
             .
         }
+        ORDER BY ?localId
         """
         results = self.store.query(query)
         return [{"local-id": res["localId"].value} for res in results]
