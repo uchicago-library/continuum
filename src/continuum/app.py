@@ -58,6 +58,9 @@ def construct_file_arguments(
         elif file_name == "alto":
             type_node = filter_file_types("supplemental")
             file_name = "file.xml"
+        elif file_name == "tiff":
+            type_node = filter_file_types("viewer")
+            file_name = None
         else:
             type_node = filter_file_types(
                 "preservation" if ext in (".pdf", ".tif", ".wav") else "supplemental"
