@@ -248,7 +248,7 @@ class TripleStore:
         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
         PREFIX continuum: <https://continuum.lib.uchicago.edu/ontology/>
 
-        SELECT ?collection
+        SELECT DISTINCT ?collection
         WHERE {
         ?collectionNode
             a continuum:Collection ;
@@ -344,7 +344,7 @@ class TripleStore:
               ?arkNode
                 dcterms:isPartOf/rdfs:label ?coll .
             }
-            BIND(IF(BOUND(?coll),  "None", ?coll) AS ?collection)
+            BIND(IF(!BOUND(?coll),  "None", ?coll) AS ?collection)
         }
         """ % Literal(ark_id.replace("ark:61001/", "").replace("ark:/61001/", ""))
         print(query)
@@ -373,7 +373,7 @@ class TripleStore:
               ?arkNode
                 dcterms:isPartOf/rdfs:label ?coll .
             }
-            BIND(IF(BOUND(?coll),  "None", ?coll) AS ?collection)
+            BIND(IF(!BOUND(?coll),  "None", ?coll) AS ?collection)
 
             #BIND(REPLACE(STR(?arkNode), str(ark:), "") AS ?ark)
         }
