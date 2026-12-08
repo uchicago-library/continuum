@@ -57,7 +57,7 @@ WHERE {
     ?file premis:fixity/rdf:value ?fixity .
 
     ?file ebucore:hasMimeType ?mimeType .
-    #?file premis:size ?size .
+    ?file premis:size ?size .
     FILTER NOT EXISTS { ?file continuum:partNumber ?part . }
     OPTIONAL {
       ?file premis:originalName ?ogn .
