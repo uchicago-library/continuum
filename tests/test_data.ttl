@@ -14,7 +14,7 @@
 
 <https://ark.lib.uchicago.edu/ark:/61001/b2k86bv2x025>
     dc:publisher "Social Science Research Committee" ;
-    dc:rights <http://creativecommons.org/licenses/by-nc/4.0/> ;
+    dcterms:rights <http://creativecommons.org/licenses/by-nc/4.0/> ;
     dc:title "Metropolitan region of Chicago, per cent of population white of native parentage, by townships, 1930 : by sectors and zones in Chicago /" ;
     dcterms:date "1935" ;
     dcterms:isPartOf <http://continuum.lib.uchicago.edu/project/social-scientists-map-chicago>, "Social Science Research Committee maps of Chicago.", "Social scientists map Chicago.", "University of Chicago Digital Preservation Collection." ;
