@@ -243,7 +243,6 @@ class TripleStore:
         return [{"ark": res["ark"].value, "path": res["path"].value} for res in results]
 
     def get_collections(self):
-        print("hello?")
         query = """
         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
         PREFIX continuum: <https://continuum.lib.uchicago.edu/ontology/>

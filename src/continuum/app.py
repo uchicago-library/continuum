@@ -227,7 +227,7 @@ def create_app(
                     data = store.get_local_ids()
                 case _:
                     return "error"
-            app.logger.debug("data", data)
+            app.logger.debug(f"data: {data}")
             return render_template("index.html", data=data)
 
         if not (field := request.args.get("field")):
