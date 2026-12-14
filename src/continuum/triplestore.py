@@ -220,6 +220,11 @@ class TripleStore:
         ]
         if len(res_list) != 1:
             return ([], 404)
+        if arguments["type_node"] not in (
+            ns.continuum.Viewer,
+            ns.continuum.Preservation,
+        ):
+            return (res_list, 1)
         ask_query = """
     PREFIX continuum: <https://continuum.lib.uchicago.edu/ontology/>
     PREFIX premis: <http://www.loc.gov/premis/rdf/v3/>
