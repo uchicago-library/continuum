@@ -234,6 +234,11 @@ class TripleStore:
         ]
         if len(res_list) != 1:
             return ([], 404)
+        if arguments["type_node"] not in (
+            ns.continuum.Viewer,
+            ns.continuum.Preservation,
+        ):
+            return (res_list, 1)
         ask_query = """
     PREFIX continuum: <https://continuum.lib.uchicago.edu/ontology/>
     PREFIX premis: <http://www.loc.gov/premis/rdf/v3/>
@@ -257,18 +262,18 @@ class TripleStore:
         return [{"ark": res["ark"].value, "path": res["path"].value} for res in results]
 
     def get_collections(self):
-        print("hello?")
         query = """
         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
         PREFIX continuum: <https://continuum.lib.uchicago.edu/ontology/>
 
-        SELECT ?collection
+        SELECT DISTINCT ?collection
         WHERE {
         ?collectionNode
             a continuum:Collection ;
             rdfs:label ?collection ;
             .
         }
+        ORDER BY ?collection
         """
         results = self.store.query(query)
         return [{"Collection": res["collection"].value} for res in results]
@@ -286,6 +291,7 @@ class TripleStore:
                 continuum:hasArkID ?ark ;
             .
         }
+        ORDER BY ?ark
         """
         results = self.store.query(query)
         return [
@@ -305,6 +311,7 @@ class TripleStore:
                 continuum:originalIdentifier ?localId ;
             .
         }
+        ORDER BY ?localId
         """
         results = self.store.query(query)
         return [{"local-id": res["localId"].value} for res in results]
@@ -355,7 +362,7 @@ class TripleStore:
               ?arkNode
                 dcterms:isPartOf/rdfs:label ?coll .
             }
-            BIND(IF(BOUND(?coll),  "None", ?coll) AS ?collection)
+            BIND(IF(!BOUND(?coll),  "None", ?coll) AS ?collection)
         }
         """ % Literal(ark_id.replace("ark:61001/", "").replace("ark:/61001/", ""))
         print(query)
@@ -384,7 +391,7 @@ class TripleStore:
               ?arkNode
                 dcterms:isPartOf/rdfs:label ?coll .
             }
-            BIND(IF(BOUND(?coll),  "None", ?coll) AS ?collection)
+            BIND(IF(!BOUND(?coll),  "None", ?coll) AS ?collection)
 
             #BIND(REPLACE(STR(?arkNode), str(ark:), "") AS ?ark)
         }

@@ -48,8 +48,11 @@
               {% for v in value %}
                 <div>
                   {% if field == "collection" %}
-                    <a href={{ "/project/" + v }}>
+                    <!--<a href={{ "/project/" + v }}> -->
+                    <!-- commenting out the link to a project -->
+                    <span>
                       {{ v }}
+                    </span>
                     </a>
                   {% else %}
                     {{ v }}
