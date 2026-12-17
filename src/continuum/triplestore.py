@@ -5,7 +5,9 @@ from pyoxigraph import (
     QuerySolutions,
     RdfFormat,
     Quad,
-    serialize,
+    DefaultGraph,
+    BlankNode,
+    # serialize,
 )
 from pathlib import Path
 from typing import Dict, Optional, TypedDict, List, Callable, Tuple
@@ -535,9 +537,61 @@ class TripleStore:
         with open(QUER_DIR / "retrieve_data.rq", "r") as qp:
             query = qp.read() % (Literal(ark_id), Literal(ark_id))
         self.logger.debug(f"edm qeury: {query}")
+
+        """
         return serialize(
             self.store.query(query), format=RdfFormat.TURTLE, prefixes=PREFIXES
-        ).decode()
+        ).decode("utf-8")
+        """
+        tstore = Store()
+        results = self.store.query(query)
+        tstore.extend(
+            Quad(t.subject, t.predicate, t.object, DefaultGraph()) for t in results
+        )
+        self.logger.debug(
+            tstore.dump(
+                format=RdfFormat.TURTLE, from_graph=DefaultGraph(), prefixes=PREFIXES
+            ).decode("utf-8")
+        )
+        ark_term, _, _, _ = list(
+            tstore.quads_for_pattern(None, ns.rdf.term("type"), ns.edm.ProvidedCHO)
+        ).pop()
+        file_version_list = sorted(
+            tstore.quads_for_pattern(None, ns.continuum.partOfVersion, None),
+            key=lambda q: q.object.value,
+        )
+        webresource_term = NamedNode(ark_term.value + "/pres")
+        subject, _, _, _ = file_version_list.pop()
+        for subj, pred, obj, graph in tstore.quads_for_pattern(subject, None, None):
+            if pred == ns.continuum.sha512fixity:
+                bnode = BlankNode()
+                tstore.add(Quad(webresource_term, ns.premis.fixity, bnode, graph))
+                tstore.add(Quad(bnode, ns.rdf.term("value"), obj))
+                tstore.add(
+                    Quad(
+                        bnode,
+                        ns.rdf.term("type"),
+                        NamedNode(
+                            "https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512"
+                        ),
+                        graph,
+                    )
+                )
+            else:
+                tstore.add(Quad(webresource_term, pred, obj, graph))
+            tstore.remove(Quad(subj, pred, obj, graph))
+
+        if len(file_version_list) > 0:
+            for subj, _, _, _ in file_version_list:
+                for s, p, o, g in tstore.quads_for_pattern(subj, None, None):
+                    tstore.remove(Quad(s, p, o, g))
+                    if isinstance(o, BlankNode):
+                        for bn, bp, bo, g in tstore.quads_for_pattern(o, None, None):
+                            tstore.remove(Quad(bn, bp, bo, g))
+
+        return tstore.dump(
+            format=RdfFormat.TURTLE, from_graph=DefaultGraph(), prefixes=PREFIXES
+        ).decode("utf-8")
 
     def retrieve_object_data(
         self,
