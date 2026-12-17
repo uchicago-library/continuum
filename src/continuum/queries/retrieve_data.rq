@@ -29,10 +29,10 @@ CONSTRUCT {
     ?aggregation
       uchicago:inCollection uchicago:uchicagonode , ?collection ;
       edm:aggregatedCHO ?arkNode ;
-      edm:dataProvidor <https://lib.uchicago.edu/> ;
+      edm:dataProvider <https://lib.uchicago.edu/> ;
       edm:isShownAt ?arkNode ;
       edm:isShownBy ?webResource ;
-      edm:providor <https://lib.uchicago.edu/> ;
+      edm:provider <https://lib.uchicago.edu/> ;
       edm:rights ?rightsNode ;
       ore:isDescribedBy ?resourceMap ;
       a ore:Aggregation ;
