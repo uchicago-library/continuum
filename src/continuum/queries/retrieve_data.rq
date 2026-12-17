@@ -47,18 +47,33 @@ CONSTRUCT {
 }
 WHERE {
   {
-    VALUES ?ark { %s }
-    ?arkNode continuum:hasArkID ?ark .
+    {
+      SELECT ?arkNode ?file
+      WHERE {
+        VALUES ?ark { %s }
+        ?arkNode continuum:hasArkID ?ark .
+        ?arkNode continuum:hasHeadObject ?fileNode .
+        ?fileNode continuum:fileType <https://continuum.lib.uchicago.edu/ontology/Preservation> .
+        ?fileNode continuum:filename ?filename .
+        FILTER NOT EXISTS { ?fileNode continuum:partNumber ?part . }
+        BIND(
+          COALESCE(
+            IF(CONTAINS(?filename, "pf"), ?fileNode, 1/0),
+            IF(CONTAINS(?filename, "pdf"), ?fileNode, 1/0),
+            ?fileNode
+          )
+          AS ?file
+        )
+      }
+    }
+
     ?arkNode dcterms:rights ?rights .
-    ?arkNode continuum:hasHeadObject ?file .
     ?file dcterms:isPartOf ?arkNode .
     ?file dcterms:created ?created .
-    ?file continuum:fileType <https://continuum.lib.uchicago.edu/ontology/Preservation> .
     ?file premis:fixity/rdf:value ?fixity .
 
     ?file ebucore:hasMimeType ?mimeType .
     ?file premis:size ?size .
-    FILTER NOT EXISTS { ?file continuum:partNumber ?part . }
     OPTIONAL {
       ?file premis:originalName ?ogn .
     }
