@@ -561,6 +561,11 @@ class TripleStore:
             key=lambda q: q.object.value,
         )
         webresource_term = NamedNode(ark_term.value + "/pres")
+        tstore.add(
+            Quad(
+                webresource_term, ns.dcterms.identifier, Literal(webresource_term.value)
+            )
+        )
         subject, _, _, _ = file_version_list.pop()
         for subj, pred, obj, graph in tstore.quads_for_pattern(subject, None, None):
             if pred == ns.continuum.sha512fixity:

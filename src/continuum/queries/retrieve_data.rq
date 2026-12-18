@@ -69,7 +69,7 @@ WHERE {
       ?file premis:originalName ?ogn .
     }
 
-    #BIND(IRI(CONCAT(STR(?arkNode), "/pres")) AS ?webResource)
+    BIND(IRI(CONCAT(STR(?arkNode), "/pres")) AS ?webResource)
     BIND(STR(?webResource) AS ?webId)
     BIND(IRI(CONCAT(STR(?arkNode), "/aggregation")) AS ?aggregation)
     BIND(IRI(CONCAT(STR(?arkNode), "/rem")) AS ?resourceMap)
