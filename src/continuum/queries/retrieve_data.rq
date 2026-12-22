@@ -25,6 +25,9 @@ CONSTRUCT {
       premis:size ?size ;
       a edm:WebResource ;
     .
+    # Commenting this out because BlankNodes do not work the
+    # same way I thougth they did. BlankNodes are now
+    # handled in the python code
     #?bnode
     #    rdf:value ?fixity ;
     #    a <https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512> ;
@@ -41,7 +44,6 @@ CONSTRUCT {
       a ore:Aggregation ;
     .
     ?resourceMap
-      dcterms:created ?created ;
       dcterms:creator <https://lib.uchicago.edu/> ;
       dcterms:modified ?modified ;
       ore:describes ?aggregation ;
@@ -60,7 +62,6 @@ WHERE {
 
     ?arkNode dcterms:rights ?rights .
     ?file dcterms:isPartOf ?arkNode .
-    ?file dcterms:created ?created .
     ?file premis:fixity/rdf:value ?fixity .
 
     ?file ebucore:hasMimeType ?mimeType .

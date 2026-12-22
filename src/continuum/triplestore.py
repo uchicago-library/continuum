@@ -566,6 +566,12 @@ class TripleStore:
                 webresource_term, ns.dcterms.identifier, Literal(webresource_term.value)
             )
         )
+        rem_term = NamedNode(ark_term.value + "/rem")
+        created = sorted(
+            list(tstore.quads_for_pattern(rem_term, ns.dcterms.modified, None)),
+            key=lambda x: x.object.value,
+        )[0]
+        tstore.add(Quad(rem_term, ns.dcterms.created, created.object))
         subject, _, _, _ = file_version_list.pop()
         for subj, pred, obj, graph in tstore.quads_for_pattern(subject, None, None):
             if pred == ns.continuum.sha512fixity:
@@ -594,6 +600,7 @@ class TripleStore:
                         for bn, bp, bo, g in tstore.quads_for_pattern(o, None, None):
                             tstore.remove(Quad(bn, bp, bo, g))
 
+        tstore.remove(Quad(ark_term, ns.rdf.term("type"), ns.edm.ProvidedCHO))
         return tstore.dump(
             format=RdfFormat.TURTLE, from_graph=DefaultGraph(), prefixes=PREFIXES
         ).decode("utf-8")
